@@ -1,4 +1,4 @@
-import { days } from './trip-data.js';
+import { days } from './trip-data.js?v=2';
 
 const areas = ['海雲台','東釜山・海雲台','甘川・影島・松島','伊甸園山谷','海雲台'];
 const routes = [
