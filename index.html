@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#19112d">
 <title>釜山不吵架之旅</title>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <header class="masthead"><div class="wrap mast">
@@ -19,8 +20,9 @@
   <p id="summary"></p>
   <div class="layout">
    <section class="explorer" aria-labelledby="route-heading">
-    <div class="route-head"><h3 id="route-heading">路線示意</h3><span>點站點看詳細</span></div>
-    <div id="diagram"><canvas aria-hidden="true" id="lines"></canvas><div id="pins"></div></div>
+    <div class="route-head"><h3 id="route-heading">釜山地圖</h3><button type="button" id="reset-map">顯示整天路線</button></div>
+    <div id="trip-map" aria-label="當天行程地圖"></div>
+    <p class="map-note">地圖連線表示行程順序。實際行車或步行請開啟 NAVER 地圖。</p>
     <div id="focus" aria-live="polite"></div>
    </section>
    <section class="stops" aria-label="景點清單">
@@ -43,6 +45,7 @@
 </main>
 <footer class="wrap"><a href="https://www.bluelinepark.com/eng/information.do">藍線公園</a><a href="https://www.visitbusanpass.com/guidebook/en/visitbusanpass_guidebook_1.pdf">釜山 PASS</a></footer>
 <div id="notice" role="status" hidden></div>
-<script type="module" src="trip.js?v=5"></script>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script type="module" src="trip.js?v=6"></script>
 </body>
 </html>

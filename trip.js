@@ -1,23 +1,11 @@
+import { createTripMap } from './trip-map.js?v=6';
 import { food, nightlife } from './recommendations.js?v=4';
 import { days } from './trip-data.js?v=2';
 
 const areas = ['海雲台','東釜山・海雲台','甘川・影島・松島','伊甸園山谷','海雲台'];
-const routes = [
- [[0,1,2]],
- [[0,1,2,4,5,6,7,8,9],[1,3,4]],
- [[0,1,2,5,6,7,8],[3,4,5]],
- [[0,1,2,3]],
- [[0,1,2,3,4]]
-];
 const requiredStops = new Set(['1-6','3-0','3-1']);
 const essential = [[0],[6,7],[5,6],[0,1],[4]];
 const passes = {purple:'紫色 A',blue:'藍色 B'};
-function coordinates(count,i){
- const columns = Math.ceil(count/2);
- const row = Math.floor(i/columns);
- const col = row===0 ? i : 2*columns-1-i;
- return [columns===1 ? 50 : 12+76*col/(columns-1), row===0 ? 30 : 69];
-}
 const get = id => document.getElementById(id);
 function dayFromHash(){
  return /^#day[1-5]$/.test(location.hash) ? Number(location.hash.at(-1))-1 : 0;
@@ -58,37 +46,11 @@ function stopCard(d,i,inSaved=false){
  const stamp = (inSaved ? '第 '+(d+1)+' 天　' : '')+time;
  return `<article class="stop" data-row="${i}"><div><button class="open-stop" data-${action}="${i}" data-date="${d}" type="button"><span class="stamp">${stamp}</span>${name}</button>${badge}${note ? '<p>'+note+'</p>' : ''}<div class="stop-links">${mapLink(place,name) || '<span>地點待確認</span>'}</div></div><button class="star" data-save="${key(d,i)}" aria-label="收藏 ${name}" aria-pressed="${favorite}">${favorite?'★':'☆'}</button></article>`;
 }
-function drawRoute(){
- const canvas = get('lines');
- const {clientWidth:w,clientHeight:h} = canvas;
- const scale = Math.min(devicePixelRatio,2);
- if(!w || !h) return;
- canvas.width=w*scale;
- canvas.height=h*scale;
- const ctx = canvas.getContext('2d');
- ctx.scale(scale,scale);
- ctx.strokeStyle='#303653';
- for(let x=20;x<w;x+=24){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
- for(let y=20;y<h;y+=24){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
- ctx.lineWidth=2.5;
- ctx.setLineDash([5,6]);
- routes[day].forEach((route,i)=>{
-  const visible=route.filter(showing);
-  if(visible.length<2) return;
-  ctx.strokeStyle=i?'#e4baff':'#a9ebff';
-  ctx.beginPath();
-  visible.forEach((stop,j)=>{
-   const [x,y]=coordinates(days[day][3].length,stop);
-   if(j===0)ctx.moveTo(x*w/100,y*h/100);
-   else ctx.lineTo(x*w/100,y*h/100);
-  });
-  ctx.stroke();
- });
-}
 get('days').innerHTML = days.map(([weekday],i)=>`<a href="#day${i+1}" class="day"><strong>${i+1}</strong><span>第 ${i+1} 天</span></a>`).join('');
-function select(i){
+const tripMap = createTripMap(get('trip-map'),get('reset-map'),select);
+function select(i,pan=true){
  selected=i;
- get('pins').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.select)===i));
+ tripMap.select(i,pan);
  get('list').querySelectorAll('.stop').forEach(el=>el.classList.toggle('active',Number(el.dataset.row)===i));
  const [time,name,note,place,pass]=days[day][3][i];
  const badge = pass ? '<span class="pass '+pass+'">PASS '+passes[pass]+'</span>' : '';
@@ -113,14 +75,8 @@ function render(){
  get('list').innerHTML=stops.map((_,i)=>showing(i)?stopCard(day,i):'').join('');
  get('food-list').innerHTML=food[day].map(recommendationCard).join('');
  get('nightlife').hidden=day!==4;
- get('pins').innerHTML=stops.map(([,name,,,pass,label],i)=>{
-  if(!showing(i))return '';
-  const [x,y]=coordinates(stops.length,i);
-  const required = requiredStops.has(key(day,i));
-  return `<button type="button" class="pin ${pass||''} ${required?'required-pin':''}" data-select="${i}" aria-label="${name}${required?'，必到':''}" style="left:${x}%;top:${y}%">${i+1}${required?'<span class="pin-required-label" aria-hidden="true">必到</span>':''}<span class="pin-label" aria-hidden="true">${label}</span></button>`;
- }).join('');
- select(selected);
- drawRoute();
+ tripMap.render(day,stops,showing,i=>requiredStops.has(key(day,i)));
+ select(selected,false);
 }
 function renderSaved(){
  get('count').textContent=saved.size;
@@ -135,7 +91,7 @@ function showView(view){
  get('trip').hidden=!isTrip;
  get('saved').hidden=isTrip;
  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
- if(isTrip)drawRoute();
+ if(isTrip)tripMap.resize();
  else renderSaved();
 }
 let hideNotice;
@@ -184,6 +140,5 @@ window.addEventListener('hashchange',()=>{
  showView('trip');
  render();
 });
-new ResizeObserver(drawRoute).observe(get('diagram'));
 render();
 renderSaved();
