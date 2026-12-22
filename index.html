@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#19112d">
 <title>釜山不吵架之旅</title>
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <header class="masthead"><div class="wrap mast">
@@ -13,27 +13,37 @@
  <nav class="views" aria-label="內容"><button type="button" data-view="trip" aria-pressed="true">行程</button><button type="button" data-view="saved" aria-pressed="false">收藏 <span id="count">0</span></button></nav>
 </div></header>
 <main class="wrap">
+ <aside id="required" aria-labelledby="required-title">
+  <h2 id="required-title">已訂位・必到行程</h2>
+  <ul>
+   <li><a href="#day2">第 2 天　天空膠囊列車</a><span>已訂位的團員請務必到場。</span></li>
+   <li><a href="#day4">第 4 天　伊甸園山谷滑雪</a><span>已報名滑雪的團員請務必到場。</span></li>
+  </ul>
+  <p>集合時間和通知請看 LINE 群組。</p>
+ </aside>
  <nav id="days" aria-label="選擇日期"></nav>
  <section id="trip">
   <header class="day-head"><div><p id="area" class="edition"></p><h2 id="title"></h2></div></header>
   <p id="summary"></p>
-  <div class="layout">
-   <section class="explorer" aria-labelledby="route-heading">
-    <div class="route-head"><h3 id="route-heading">路線示意</h3><span>點站點看詳細</span></div>
-    <div id="diagram"><canvas aria-hidden="true" id="lines"></canvas><div id="pins"></div></div>
-    <div id="focus" aria-live="polite"></div>
-   </section>
-   <section class="stops" aria-label="景點清單">
-    <div id="filters" aria-label="行程篩選"></div>
-    <p class="pass-guide"><span class="pass purple">PASS 紫色 A</span> <span class="pass blue">PASS 藍色 B</span></p>
-    <div id="list"></div>
-   </section>
-  </div>
+  <section class="stops" aria-label="景點清單">
+   <div id="filters" aria-label="行程篩選"></div>
+   <p class="pass-guide"><span class="pass purple">PASS 紫色 A</span> <span class="pass blue">PASS 藍色 B</span></p>
+   <div id="list"></div>
+  </section>
+  <section id="food" class="recommendations" aria-labelledby="food-title">
+   <h2 id="food-title">附近吃什麼</h2>
+   <div id="food-list" class="recommendation-list"></div>
+  </section>
+  <section id="nightlife" class="recommendations" aria-labelledby="nightlife-title" hidden>
+   <h2 id="nightlife-title">釜山同志夜生活</h2>
+   <p>這些是全程可用的自由參考。若第 5 天要趕機場，可以挑旅程中其他晚上的空檔。</p>
+   <div id="nightlife-list" class="recommendation-list"></div>
+  </section>
  </section>
  <section id="saved" hidden><h2>收藏景點</h2><p>收藏保存在這個瀏覽器。</p><div id="saved-list"></div></section>
 </main>
 <footer class="wrap"><a href="https://www.bluelinepark.com/eng/information.do">藍線公園</a><a href="https://www.visitbusanpass.com/guidebook/en/visitbusanpass_guidebook_1.pdf">釜山 PASS</a></footer>
 <div id="notice" role="status" hidden></div>
-<script type="module" src="trip.js?v=2"></script>
+<script type="module" src="trip.js?v=4"></script>
 </body>
 </html>
