@@ -1,22 +1,21 @@
 import { days } from './trip-data.js';
 
 const areas = ['海雲台','東釜山・海雲台','甘川・影島・松島','伊甸園山谷','海雲台'];
-const points = [
- [[20,38],[54,64],[83,35]],
- [[82,23],[63,33],[44,24],[22,39],[19,68],[42,76],[66,62],[86,75]],
- [[19,27],[22,67],[48,58],[65,38],[84,23],[84,73]],
- [[48,45]],
- [[18,51],[51,32],[81,62]]
+const routes = [
+ [[0,1,2]],
+ [[0,1,2,4,5,6,7,8,9],[1,3,4]],
+ [[0,1,2,5,6,7,8],[3,4,5]],
+ [[0,1,2,3]],
+ [[0,1,2,3,4]]
 ];
-const routes = [[[0,1,2]],[[0,1,2,3,4,5,6,7]],[[0,2,3,4,5],[1,2]],[[0]],[[0,1,2]]];
-const labels = [
- ['傳統市場','海水浴場','海雲台'],
- ['龍宮寺','滑車','樂天世界','豬肉湯飯','海月','尾浦','青沙浦','夜景'],
- ['甘川','影島','雲橋','松島纜車','西面','汗蒸幕'],
- ['滑雪場'],
- ['伴手禮','Olive Young','烤肉']
-];
-const essential = [[0],[5,6],[3],[0],[0]];
+const essential = [[0],[6,7],[5,6],[0,1],[4]];
+const passes = {purple:'紫色 A',blue:'藍色 B'};
+function coordinates(count,i){
+ const columns = Math.ceil(count/2);
+ const row = Math.floor(i/columns);
+ const col = row===0 ? i : 2*columns-1-i;
+ return [columns===1 ? 50 : 12+76*col/(columns-1), row===0 ? 30 : 69];
+}
 const get = id => document.getElementById(id);
 function dayFromHash(){
  return /^#day[1-5]$/.test(location.hash) ? Number(location.hash.at(-1))-1 : 0;
@@ -24,23 +23,38 @@ function dayFromHash(){
 let day = dayFromHash();
 let selected = essential[day][0];
 let filter = 'all';
+const storageKey = 'busan-saved-v2';
+const oldStops = [[1,null,null],[0,1,2,4,5,6,7,8],[2,3,5,6,7,8],[1],[1,2,3]];
 let saved = new Set();
-try { saved = new Set(JSON.parse(localStorage.getItem('busan-saved') || '[]')); } catch {}
+try {
+ const current = localStorage.getItem(storageKey);
+ if(current) saved = new Set(JSON.parse(current));
+ else {
+  const old = JSON.parse(localStorage.getItem('busan-saved') || '[]');
+  for(const id of old){
+   const [d,i] = id.split('-').map(Number);
+   const mapped = oldStops[d]?.[i];
+   if(Number.isInteger(mapped)) saved.add(d+'-'+mapped);
+  }
+  localStorage.setItem(storageKey,JSON.stringify([...saved]));
+ }
+} catch {}
 const key = (d,i) => d+'-'+i;
 const showing = i => filter==='all' || (filter==='key' && essential[day].includes(i))
- || (filter==='a' && i!==1) || (filter==='b' && i!==0);
+ || (filter==='a' && ![3,4].includes(i)) || (filter==='b' && i>=3);
 
 function mapLink(place,name){
  if(!place) return '';
  const url = place.startsWith('https:') ? place : 'https://map.naver.com/p/search/'+encodeURIComponent(place);
- return '<a href="'+url+'" target="_blank" rel="noopener" aria-label="'+name+'的地圖">開啟地圖</a>';
+ return '<a href="'+url+'" target="_blank" rel="noopener" aria-label="'+name+'的 NAVER 地圖">NAVER 地圖</a>';
 }
 function stopCard(d,i,inSaved=false){
- const [time,name,note,place] = days[d][3][i];
+ const [time,name,note,place,pass] = days[d][3][i];
  const favorite = saved.has(key(d,i));
  const action = inSaved ? 'jump' : 'select';
+ const badge = pass ? '<span class="pass '+pass+'">PASS '+passes[pass]+'</span>' : '';
  const stamp = (inSaved ? '第 '+(d+1)+' 天　' : '')+time;
- return `<article class="stop" data-row="${i}"><div><button class="open-stop" data-${action}="${i}" data-date="${d}" type="button"><span class="stamp">${stamp}</span>${name}</button><p>${note}</p>${inSaved ? mapLink(place,name) : ''}</div><button class="star" data-save="${key(d,i)}" aria-label="收藏 ${name}" aria-pressed="${favorite}">${favorite?'★':'☆'}</button></article>`;
+ return `<article class="stop" data-row="${i}"><div><button class="open-stop" data-${action}="${i}" data-date="${d}" type="button"><span class="stamp">${stamp}</span>${name}</button>${badge}${note ? '<p>'+note+'</p>' : ''}<div class="stop-links">${mapLink(place,name) || '<span>地點待確認</span>'}</div></div><button class="star" data-save="${key(d,i)}" aria-label="收藏 ${name}" aria-pressed="${favorite}">${favorite?'★':'☆'}</button></article>`;
 }
 function drawRoute(){
  const canvas = get('lines');
@@ -62,7 +76,7 @@ function drawRoute(){
   ctx.strokeStyle=i?'#e4baff':'#a9ebff';
   ctx.beginPath();
   visible.forEach((stop,j)=>{
-   const [x,y]=points[day][stop];
+   const [x,y]=coordinates(days[day][3].length,stop);
    if(j===0)ctx.moveTo(x*w/100,y*h/100);
    else ctx.lineTo(x*w/100,y*h/100);
   });
@@ -74,8 +88,9 @@ function select(i){
  selected=i;
  get('pins').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.select)===i));
  get('list').querySelectorAll('.stop').forEach(el=>el.classList.toggle('active',Number(el.dataset.row)===i));
- const [time,name,note,place]=days[day][3][i];
- get('focus').innerHTML=`<span class="stamp">${time}</span><h3>${name}</h3><p>${note}</p>${mapLink(place,name)}`;
+ const [time,name,note,place,pass]=days[day][3][i];
+ const badge = pass ? '<span class="pass '+pass+'">PASS '+passes[pass]+'</span>' : '';
+ get('focus').innerHTML=`<span class="stamp">${time}</span><h3>${name}</h3>${badge}${note ? '<p>'+note+'</p>' : ''}${mapLink(place,name) || '<p>地點待確認</p>'}`;
 }
 function render(){
  const [weekday,title,summary,stops]=days[day];
@@ -90,7 +105,11 @@ function render(){
  if(day===2) options.push(['a','A 甘川'],['b','B 影島']);
  get('filters').innerHTML=options.map(([id,label])=>`<button type="button" data-filter="${id}" aria-pressed="${id===filter}">${label}</button>`).join('');
  get('list').innerHTML=stops.map((_,i)=>showing(i)?stopCard(day,i):'').join('');
- get('pins').innerHTML=points[day].map(([x,y],i)=>showing(i)?`<button type="button" class="pin" data-select="${i}" aria-label="${stops[i][1]}" style="left:${x}%;top:${y}%">${i+1}<span class="pin-label" aria-hidden="true">${labels[day][i]}</span></button>`:'').join('');
+ get('pins').innerHTML=stops.map(([,name,,,pass,label],i)=>{
+  if(!showing(i))return '';
+  const [x,y]=coordinates(stops.length,i);
+  return `<button type="button" class="pin ${pass||''}" data-select="${i}" aria-label="${name}" style="left:${x}%;top:${y}%">${i+1}<span class="pin-label" aria-hidden="true">${label}</span></button>`;
+ }).join('');
  select(selected);
  drawRoute();
 }
@@ -132,7 +151,7 @@ document.addEventListener('click',async event=>{
  if(save){
   if(saved.has(save))saved.delete(save);
   else saved.add(save);
-  try{localStorage.setItem('busan-saved',JSON.stringify([...saved]));}
+  try{localStorage.setItem(storageKey,JSON.stringify([...saved]));}
   catch{announce('瀏覽器未開放儲存，收藏只會留在本頁。');}
   renderSaved();
   const star=get('list').querySelector('[data-save="'+save+'"]');
