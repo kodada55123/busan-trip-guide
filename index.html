@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#19112d">
+<title>釜山不吵架之旅</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="masthead"><div class="wrap mast">
+ <div><span class="edition">BUSAN / TRAVEL GUIDE</span><h1>釜山不吵架<span>之旅</span></h1></div>
+ <nav class="views" aria-label="內容"><button type="button" data-view="trip" aria-pressed="true">行程</button><button type="button" data-view="saved" aria-pressed="false">收藏 <span id="count">0</span></button></nav>
+</div></header>
+<main class="wrap">
+ <nav id="days" aria-label="選擇日期"></nav>
+ <section id="trip">
+  <header class="day-head"><div><p id="area" class="edition"></p><h2 id="title"></h2></div></header>
+  <p id="summary"></p>
+  <div class="layout">
+   <section class="explorer" aria-labelledby="route-heading">
+    <div class="route-head"><h3 id="route-heading">路線示意</h3><span>點站點看詳細</span></div>
+    <div id="diagram"><canvas aria-hidden="true" id="lines"></canvas><div id="pins"></div></div>
+    <div id="focus" aria-live="polite"></div>
+   </section>
+   <section class="stops" aria-label="景點清單">
+    <div id="filters" aria-label="行程篩選"></div>
+    <div id="list"></div>
+   </section>
+  </div>
+ </section>
+ <section id="saved" hidden><h2>收藏景點</h2><p>收藏保存在這個瀏覽器。</p><div id="saved-list"></div></section>
+</main>
+<footer class="wrap"><a href="https://www.bluelinepark.com/eng/information.do">藍線公園</a><a href="https://www.visitbusanpass.com/">釜山 PASS</a></footer>
+<div id="notice" role="status" hidden></div>
+<script type="module" src="trip.js"></script>
+</body>
+</html>
