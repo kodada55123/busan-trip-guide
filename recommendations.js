@@ -9,7 +9,7 @@ export const food = [
   ['松亭','水邊最高豬肉湯飯 수변최고돼지국밥','原行程的松亭店。想吃飽可點肉湯飯，想分食可加一份白切肉。','수변최고돼지국밥 송정점','https://www.diningcode.com/profile.php?rid=4MxtzclCuN0E','在地食評']
  ],
  [
-  ['甘川文化村','감내카페','走完甘川坡道可坐一下，咖啡配蜂蜜吐司。','감내카페 감천문화마을','https://www.diningcode.com/profile.php?rid=N4l2ZFQhGbLE','在地食評'],
+  ['廣安里','83 獬豸 83해치・廣安里店','主表的晚餐選項之一。這間分店在民樂洞，適合從 Millac The Market 過去。','83해치 광안리점','https://www.tabling.co.kr/place/677cd7ad66de5f0698932d17','菜單與食評'],
   ['影島・白淺灘','AETHER 에테르','海景咖啡館，可點咖啡和甜點。','에테르 흰여울문화마을','https://www.diningcode.com/profile.php?rid=rpgH13BNm8ZE','在地食評'],
   ['松島','松島1913 송도1913','想在松島吃晚餐，可以點烤貝類或海鮮。','송도1913 부산송도본점','https://www.diningcode.com/profile.php?rid=451Vnumag5DP','在地食評']
  ],

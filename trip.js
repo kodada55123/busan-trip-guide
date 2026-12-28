@@ -1,10 +1,10 @@
-import { createTripMap } from './trip-map.js?v=6';
-import { food, nightlife } from './recommendations.js?v=4';
-import { days } from './trip-data.js?v=2';
+import { createTripMap } from './trip-map.js?v=7';
+import { food, nightlife } from './recommendations.js?v=7';
+import { days } from './trip-data.js?v=7';
 
-const areas = ['海雲台','東釜山・海雲台','甘川・影島・松島','伊甸園山谷','海雲台'];
+const areas = ['海雲台','東釜山・海雲台','影島・松島・廣安里','伊甸園山谷・南浦洞','海雲台'];
 const requiredStops = new Set(['1-6','3-0','3-1']);
-const essential = [[0],[6,7],[5,6],[0,1],[4]];
+const essential = [[0],[6,7],[3,4,5],[0,1],[5]];
 const passes = {purple:'紫色 A',blue:'藍色 B'};
 const get = id => document.getElementById(id);
 function dayFromHash(){
@@ -13,25 +13,27 @@ function dayFromHash(){
 let day = dayFromHash();
 let selected = essential[day][0];
 let filter = 'all';
-const storageKey = 'busan-saved-v2';
+const storageKey = 'busan-saved-v3';
 const oldStops = [[1,null,null],[0,1,2,4,5,6,7,8],[2,3,5,6,7,8],[1],[1,2,3]];
+const previousStops = [[0,1,3],[0,1,2,3,4,5,6,7,8,9],[null,null,null,3,0,5,4,null,8],[0,1,null,3],[1,2,3,4,5]];
 let saved = new Set();
 try {
  const current = localStorage.getItem(storageKey);
  if(current) saved = new Set(JSON.parse(current));
  else {
-  const old = JSON.parse(localStorage.getItem('busan-saved') || '[]');
+  const previous = localStorage.getItem('busan-saved-v2');
+  const old = JSON.parse(previous ?? localStorage.getItem('busan-saved') ?? '[]');
   for(const id of old){
    const [d,i] = id.split('-').map(Number);
-   const mapped = oldStops[d]?.[i];
+   const previousIndex = previous ? i : oldStops[d]?.[i];
+   const mapped = previousStops[d]?.[previousIndex];
    if(Number.isInteger(mapped)) saved.add(d+'-'+mapped);
   }
   localStorage.setItem(storageKey,JSON.stringify([...saved]));
  }
 } catch {}
 const key = (d,i) => d+'-'+i;
-const showing = i => filter==='all' || (filter==='key' && essential[day].includes(i))
- || (filter==='a' && ![3,4].includes(i)) || (filter==='b' && i>=3);
+const showing = i => filter==='all' || (filter==='key' && essential[day].includes(i));
 
 function mapLink(place,name){
  if(!place) return '';
@@ -70,7 +72,6 @@ function render(){
  get('title').textContent=title;
  get('summary').textContent=summary;
  const options=[['all','全行程'],['key','重點景點']];
- if(day===2) options.push(['a','A 甘川'],['b','B 影島']);
  get('filters').innerHTML=options.map(([id,label])=>`<button type="button" data-filter="${id}" aria-pressed="${id===filter}">${label}</button>`).join('');
  get('list').innerHTML=stops.map((_,i)=>showing(i)?stopCard(day,i):'').join('');
  get('food-list').innerHTML=food[day].map(recommendationCard).join('');

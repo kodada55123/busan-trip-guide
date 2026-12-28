@@ -1,25 +1,25 @@
 // Sightseeing coordinates are rounded. An area label identifies an approximate point.
 const airport = [35.1735,128.9473,'金海機場一帶'];
 const locations = [
- [airport,[35.16156,129.16243],[35.1399,129.0603,'凡一洞一帶']],
+ [airport,[35.16156,129.16243],null,[35.1399,129.0603,'凡一洞一帶']],
  [[35.18833,129.22333],[35.19413,129.2190],[35.19639,129.215],[35.19233,129.2128],
   [35.1800,129.2008,'松亭一帶'],[35.15525,129.18097],[35.15821,129.17285],
   [35.16129,129.19137],[35.15962,129.17065],[35.16865,129.1296,'Centum City 一帶']],
- [[35.09745,129.0106,'甘川文化村一帶'],[35.0973,129.01035,'甘川文化村一帶'],
-  [35.09629,129.0088],[35.08653,129.07591],[35.078,129.045],[35.061897,129.022214],
-  [35.07633,129.02354],[35.153,129.05962],[35.1585,129.17527,'迎月路一帶']],
- [[35.16375,129.15875],[35.4240,128.9849],null,[35.0989,129.02906]],
- [null,null,null,null,airport]
+ [[35.078,129.045],null,[35.060,129.080,'太宗臺入口一帶'],
+  [35.08653,129.07591],[35.07633,129.02354],[35.061897,129.022214],
+  [35.1535,129.1263,'民樂水邊一帶'],[35.156,129.126,'廣安里民樂洞一帶'],[35.1585,129.17527,'迎月路一帶']],
+ [[35.16375,129.15875],[35.4240,128.9849],[35.0989,129.0305,'南浦洞一帶'],
+  [35.0989,129.02906],[35.1003,129.0241,'富平洞一帶']],
+ [[35.1642,129.1576,'海雲台站一帶'],null,null,null,null,airport]
 ];
 const routes = [
- [[0,1,2]],
+ [[0,1,2,3]],
  [[0,1,2,4,5,6,7,8,9],[1,3,4]],
- [[0,1,2,5,6,7,8],[3,4,5]],
- [[0,1,3]],
- [[4]]
+ [[0,1,2,3,4,5,6,7,8]],
+ [[0,1,2,3,4]],
+ [[0,5]]
 ];
 const cityCenter = [35.165,129.07];
-const haeundae = [35.1629,129.1638];
 
 export function createTripMap(container,reset,onSelect){
  const L = window.L;
@@ -62,12 +62,6 @@ export function createTripMap(container,reset,onSelect){
     const visible=route.filter(j=>showing(j)&&points[j]).map(j=>points[j].slice(0,2));
     line(visible,i);
    });
-   if(day===4 && showing(4)){
-    line([haeundae,airport.slice(0,2)],1);
-    L.circleMarker(haeundae,{radius:6,color:'#194481',fillColor:'#fff',fillOpacity:1})
-     .bindTooltip('海雲台活動區（概略）',{permanent:true,direction:'top'}).addTo(layer);
-    bounds.extend(haeundae);
-   }
    stops.forEach(([,name,,,pass],i)=>{
     if(!showing(i)||!points[i])return;
     const [lat,lon,area]=points[i];
